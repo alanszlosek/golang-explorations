@@ -30,9 +30,8 @@ func main() {
 	// TODO: set this based on the number CPU cores available
 	numWorkers := 3
 
-	// Set the WaitGroup count before any goroutines that check it to ensure
-	// proper execution order, and ensure race conditions don't cause
-	// unexpected results
+	// Set the WaitGroup count before any goroutines that check it to ensure proper
+	// execution order, and ensure race conditions don't cause unexpected results.
 	// Possible snafu scenario: If this value is incremented in the same goroutine
 	// that calls wg.Done(), and another goroutine uses wg.Wait(), we don't know which
 	// will run first.
@@ -47,7 +46,7 @@ func main() {
 	// This goroutine wrap seems unnecessary at first, but recall that unbuffered channels
 	// block on write if nothing is available to read. So get this off the main thread so
 	// we don't cause a deadlock. The only thing we want on main is waiting for final
-	// results on line 65
+	// results on line 67
 	go func() {
 		j := 0
 		for j < 100 {
@@ -63,7 +62,8 @@ func main() {
 		close(fromProcessors)
 	}()
 
-	// Now we can block main until results are ready
+	// Now we can block main until results are ready. Recall that by default, sends and
+	// receives block until the other side is ready.
 	for out := range fromProcessors {
 		fmt.Printf("main got: %s\n", out)
 	}
